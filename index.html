@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Baraiya Chetana - Twist Animation</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      background: #000010;
+    }
+
+    canvas {
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 0;
+    }
+
+    #twistButton {
+      position: absolute;
+      z-index: 1;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 12px 24px;
+      font-size: 18px;
+      background: linear-gradient(135deg, #00f0ff, #ff00ff);
+      border: none;
+      border-radius: 30px;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 0 15px #00ffff;
+      transition: transform 0.2s ease;
+    }
+
+    #twistButton:hover {
+      transform: translateX(-50%) scale(1.1);
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="glowCanvas"></canvas>
+<button id="twistButton">Twist Again!</button>
+
+<script>
+  const canvas = document.getElementById("glowCanvas");
+  const ctx = canvas.getContext("2d");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const balls = [];
+
+  function hslColor(hue) {
+    return `hsl(${hue}, 100%, 60%)`;
+  }
+
+  class TwistedBall {
+    constructor(fast = false) {
+      this.radius = Math.random() * 8 + 5;
+      this.centerX = Math.random() * canvas.width;
+      this.centerY = Math.random() * canvas.height;
+      this.angle = Math.random() * Math.PI * 2;
+      this.speed = (fast ? 0.02 : 0.01) + Math.random() * 0.005;
+      this.orbitRadius = Math.random() * 100 + 50;
+      this.hue = Math.floor(Math.random() * 360);
+    }
+
+    update() {
+      this.angle += this.speed;
+      this.hue = (this.hue + 1) % 360;
+      this.x = this.centerX + Math.cos(this.angle * 2) * this.orbitRadius;
+      this.y = this.centerY + Math.sin(this.angle) * this.orbitRadius;
+    }
+
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+      const color = hslColor(this.hue);
+      ctx.fillStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 20;
+      ctx.fill();
+    }
+  }
+
+  function addTwistBalls(count = 20, fast = false) {
+    for (let i = 0; i < count; i++) {
+      balls.push(new TwistedBall(fast));
+    }
+  }
+
+  // Initial balls
+  addTwistBalls(60);
+
+  function drawName() {
+    ctx.font = "bold 50px Arial";
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.shadowColor = "#00ffff";
+    ctx.shadowBlur = 30;
+    ctx.fillText("Baraiya Chetana", canvas.width / 2, canvas.height / 2);
+  }
+
+  function animate() {
+    ctx.fillStyle = "rgba(0, 0, 16, 0.3)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    for (let ball of balls) {
+      ball.update();
+      ball.draw();
+    }
+
+    drawName();
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+
+  document.getElementById("twistButton").addEventListener("click", () => {
+    addTwistBalls(10, true); // Add fast balls
+  });
+
+  window.addEventListener("resize", () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+</script>
+</body>
+</html>
